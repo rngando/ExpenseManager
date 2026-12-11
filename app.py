@@ -368,6 +368,32 @@ def delete_expense(expense_id: UUID):
     finally:
         db.close()
 
+@app.route("/filter", methods=["GET"])
+@login_required
+def filter_expenses():
+    db = get_db()
+    user_id = current_user.id
+    try:
+        category_id = request.args.get("category_id")
+        start_date = request.args.get("start_date")
+        end_date = request.args.get("end_date")
+        data = request.args
+
+        query = db.query(Expense).filter(Expense.user_id == user_id)
+
+        if category_id:
+            query = query.filter(Expense.category_id == UUID(category_id))
+        if start_date:
+            query = query.filter(Expense.date >= datetime.strptime(start_date, "%Y-%m-%d").date())
+        if end_date:
+            query = query.filter(Expense.date <= datetime.strptime(end_date, "%Y-%m-%d").date())
+        
+        categories = db.query(Category).filter(Category.user_id == user_id).all()
+        filtered_expenses = query.all()
+        return render_template("expenses.html", expenses=filtered_expenses, categories=categories, category_id=category_id)
+    finally:
+        db.close()
+
 @app.route("/reports")
 @login_required
 def reports():
