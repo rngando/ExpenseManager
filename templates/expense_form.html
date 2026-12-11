@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Nova despesa - Expense Manager{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Nova despesa</h1>
+        <p>Preenche os dados da despesa.</p>
+    </div>
+    <a class="button button-secondary" href="/expenses">Voltar</a>
+</div>
+
+<div class="card">
+    <form method="post">
+
+        <label>
+            Título
+            <input name="title" value="{{ expense.title if expense else '' }}" type="text" placeholder="Ex.: Compras no supermercado" required>
+        </label>
+
+        <label>
+            Valor
+            <input name="amount" value="{{ expense.amount if expense else '' }}" type="number" min="0.01" step="0.01" placeholder="Ex.: 25000" required>
+        </label>
+
+        <label>
+            Categoria
+            <select name="category_id" required>
+                <option value="">Seleciona uma categoria</option>
+                {% if categories %}
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {{ 'selected' if expense and expense.category_id == category.id else '' }}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                {% endif %}
+            </select>
+        </label>
+
+        <label>
+            Data da despesa
+            <input name="date" value="{{ expense.date if expense else '' }}" type="date" required>
+        </label>
+
+        <label>
+            Método de pagamento
+            <select name="payment_method" required>
+
+                <option value="">Seleciona o método de pagamento</option>
+                <option value="Dinheiro" {{ 'selected' if expense and expense.payment_method == 'Dinheiro' else '' }}>
+                    Dinheiro
+                </option>
+                <option value="Multicaixa" {{ 'selected' if expense and expense.payment_method == 'Multicaixa' else '' }}>
+                    Multicaixa
+                </option>
+                <option value="Transferência bancária" {{ 'selected' if expense and expense.payment_method == 'Transferência bancária' else '' }}>
+                    Transferência bancária
+                </option>
+                <option value="Cartão" {{ 'selected' if expense and expense.payment_method == 'Cartão' else '' }}>
+                    Cartão
+                </option>
+                <option value="Multicaixa Express" {{ 'selected' if expense and expense.payment_method == 'Multicaixa Express' else '' }}>
+                    Multicaixa Express
+                </option>
+            </select>
+        </label>
+
+        <label>
+            Observações
+            <textarea name="description" rows="4" placeholder="Adiciona detalhes sobre esta despesa...">{{ expense.description if expense else '' }}</textarea>
+        </label>
+
+        <div class="form-actions">
+            <button type="submit">Guardar despesa</button>
+            <a class="button button-secondary" href="/expenses">Cancelar</a>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

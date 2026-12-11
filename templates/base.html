@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Expense Manager{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <a class="brand" href="/">
+                <span class="brand-icon">▣</span>
+                <span>Expense Manager</span>
+            </a>
+
+            {% if current_user.is_authenticated %}
+                <div class="sidebar-user">
+                    <span class="user-label">Conta</span>
+                    <strong>{{ current_user.username }}</strong>
+                </div>
+
+                <nav class="side-menu">
+                    <span class="menu-label">MENU PRINCIPAL</span>
+                    <a class="menu-link" href="/">▦ <span>Dashboard</span></a>
+                    <a class="menu-link" href="/expenses">↗ <span>Despesas</span></a>
+                    <a class="menu-link" href="/categories">▤ <span>Categorias</span></a>
+                    <a class="menu-link" href="/reports">▥ <span>Relatórios</span></a>
+                    <span class="menu-label menu-label-spaced">CONTA</span>
+                    <a class="menu-link" href="#">⚙ <span>Definições</span></a>
+                </nav>
+
+                <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+                    <button class="logout-button" type="submit">↪ <span>Terminar sessão</span></button>
+                </form>
+            {% else %}
+                <nav class="side-menu auth-menu">
+                    <a class="menu-link" href="/login">Entrar</a>
+                    <a class="menu-link" href="/register">Criar conta</a>
+                </nav>
+            {% endif %}
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <span class="topbar-title">Gestão financeira pessoal</span>
+                {% if current_user.is_authenticated %}
+                    <span class="topbar-account">{{ current_user.username }}</span>
+                {% endif %}
+            </header>
+
+            <section class="page-content">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for msg in messages %}
+                            <div class="flash">{{ msg }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </section>
+
+            <footer class="page-footer">Expense Manager · Flask</footer>
+        </main>
+    </div>
+</body>
+</html>

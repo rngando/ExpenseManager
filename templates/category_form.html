@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Categoria - Expense Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Categoria</h1>
+        <p>Preenche os dados da categoria.</p>
+    </div><a class="button button-secondary" href="/categories">Voltar</a>
+</div>
+<div class="card">
+    <form method="post">
+        <label>Nome
+            <input name="name" type="text" value="{{ category.name if category else '' }}" placeholder="Ex.: Alimentação"required>
+        </label>
+        <label>
+            Descrição<textarea name="description" rows="4">{{ category.description if category else '' }}</textarea>
+        </label>
+        <div class="form-actions">
+            <button type="submit">Guardar categoria</button>
+            <a class="button button-secondary" href="/categories">Cancelar</a></div>
+    </form>
+</div>
+{% endblock %}

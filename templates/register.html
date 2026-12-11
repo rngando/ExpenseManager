@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Expensive Manager{% endblock %}
+
+{% block content %}
+    <h2>✏️ Criar Conta</h2>
+    <form method="post">
+        <input type="text" name="username" id="username" placeholder="Nome de usuário" required autocomplete="off"><br>
+        <input type="email" name="email" id="email" placeholder="exemplo@gmail.com" required autocomplete="off"><br>
+        <input type="password" name="password" id="password" placeholder="Sua Senha" required autocomplete="off"><br>
+        <button type="submit">Registrar</button>
+    </form>
+    <br>
+    <p>Já tens uma conta? <a href="/login">Fazer login</a></p>
+{% endblock %}

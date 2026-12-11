@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Categorias - Expense Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Categorias</h1>
+        <p>Organiza as tuas despesas.</p>
+    </div><a class="button" href="/categories/create">+ Nova categoria</a>
+</div>
+<div class="card">
+    <h3>As tuas categorias</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Descrição</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    {% if not categories %}
+                        <td colspan="3">Ainda não existem categorias para apresentar.</td>
+                    {% else %}
+                        {% for category in categories %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td>{{ category.description }}</td>
+                                <td>
+                                    <a class="button" href="/categories/{{ category.id }}/edit">Editar</a>
+                                    <form action="/categories/{{ category.id }}/delete" method="post" style="display:inline;">
+                                        <button type="submit" class="button delete-button">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

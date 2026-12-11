@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Expense Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Resumo da tua situação financeira.</p>
+    </div><a class="button" href="/expenses/create">+ Nova despesa</a>
+</div>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-label">Total de despesas</span><strong class="stat-value">{{ "%.2f" | format(total_expenses) }} Kz</strong>
+    </div>
+    <div class="stat-card"><span class="stat-label">Despesas este mês</span><strong class="stat-value">{{ "%.2f" | format(this_month_expenses) }} Kz</strong>
+    </div>
+    <div class="stat-card"><span class="stat-label">Categorias</span><strong class="stat-value">{{ total_categories }}</strong></div>
+</div>
+<div class="content-grid">
+    <div class="card">
+        <h3>Despesas recentes</h3>
+        {% if recent_expenses %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Data</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                        <tr>
+                            <td>{{ expense.title }}</td>
+                            <td>{{ expense.category.name }}</td>
+                            <td>{{ expense.date.strftime("%d/%m/%Y") }}</td>
+                            <td>{{ "%.2f" | format(expense.amount) }} Kz</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Ainda não tens despesas registadas.</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h3>Despesas por categoria</h3>
+
+        <div class="chart-container">
+            <canvas id="expensesByCategory"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const categoryLabels = {{ category_labels | tojson }};
+        const categoryValues = {{ category_values | tojson }};
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+
+{% endblock %}

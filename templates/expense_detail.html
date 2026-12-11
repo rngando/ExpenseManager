@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Detalhes da despesa - Expense Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>Detalhes da despesa</h1>
+        <p>Consulta as informações desta despesa.</p>
+    </div><a class="button button-secondary" href="/expenses">Voltar</a>
+</div>
+<div class="card">
+    <p>
+        <span class="muted">Descrição</span>
+        <br><strong>{{ expense.title }}</strong>
+    </p>
+    <p>
+        <span class="muted">Valor</span>
+        <br><strong>{{ "%.2f" | format(expense.amount) }} Kz</strong>
+    </p>
+    <p>
+        <span class="muted">Categoria</span>
+        <br>{{ expense.category.name }}
+    </p>
+    <p>
+        <span class="muted">Data</span>
+        <br>{{ expense.date.strftime("%d/%m/%Y") }}
+    </p>
+    <p>
+        <span class="muted">Observações</span>
+        <br>{{ expense.description or "Sem observações." }}
+    </p>
+    <div class="form-actions">
+        <a class="button" href="/expenses/{{ expense.id }}/edit">Editar</a>
+        <form method="post" action="/expenses/{{ expense.id }}/delete" onsubmit="return confirm('Tem a certeza que deseja eliminar esta despesa?');">
+            <button class="danger" type="submit">Eliminar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
