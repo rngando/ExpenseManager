@@ -38,6 +38,7 @@ def loader_user(user_id):
     finally:
         db.close()
 
+# region - Autenticação
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -90,6 +91,8 @@ def logout():
     logout_user()
     return redirect(url_for("login"))
 
+
+# region - Dashboard
 @app.route("/")
 @login_required
 def index():
@@ -159,6 +162,8 @@ def index():
     finally:
         db.close()
 
+
+# region - Categorias
 @app.route("/categories")
 @login_required
 def categories():
@@ -254,6 +259,8 @@ def delete_category(category_id: UUID):
     finally:
         db.close()
 
+
+# region - Despesas
 @app.route("/expenses")
 @login_required
 def expenses():
