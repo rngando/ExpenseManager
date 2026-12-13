@@ -368,7 +368,7 @@ def delete_expense(expense_id: UUID):
     finally:
         db.close()
 
-@app.route("/filter", methods=["GET"])
+@app.route("/expenses/filter", methods=["GET"])
 @login_required
 def filter_expenses():
     db = get_db()
@@ -394,6 +394,12 @@ def filter_expenses():
     finally:
         db.close()
 
+@app.route("/expenses/export")
+@login_required
+def export_csv():
+    pass
+
+# region - Relatórios
 @app.route("/reports")
 @login_required
 def reports():
