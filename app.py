@@ -1,15 +1,17 @@
 
 from model import Base, User, Category, Expense
 
+import csv
 from uuid import UUID
+from io import StringIO
 from decimal import Decimal
 from sqlalchemy import func
 from datetime import datetime
 from datetime import date, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from flask import Flask, flash, request, render_template, redirect, url_for, jsonify
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask import Flask, flash, request, render_template, redirect, url_for, jsonify, Response, abort
 
 
 
@@ -37,6 +39,31 @@ def loader_user(user_id):
         return db.get(User, UUID(user_id))
     finally:
         db.close()
+
+def build_expense_query(db, user_id, args):
+    query = db.query(Expense).filter(Expense.user_id == user_id)
+
+    category_id = args.get("category_id")
+    start_date = args.get("start_date")
+    end_date = args.get("end_date")
+
+    try:
+        if category_id:
+            query = query.filter(Expense.category_id == UUID(category_id))
+        if start_date:
+            query = query.filter(Expense.date >= datetime.strptime(start_date, "%Y-%m-%d").date())
+        if end_date:
+            query = query.filter(Expense.date <= datetime.strptime(end_date, "%Y-%m-%d").date())
+    except ValueError:
+        abort(400, "Filtro inválido")
+
+    return query.order_by(Expense.date.desc())
+
+
+def safe_cell(value):
+    # Impede que o Excel execute texto do utilizador como fórmula
+    text = str(value or "")
+    return "'" + text if text.startswith(("=", "+", "-", "@")) else text
 
 # region - Autenticação
 @app.route("/register", methods=["GET", "POST"])
@@ -401,10 +428,34 @@ def filter_expenses():
     finally:
         db.close()
 
-@app.route("/expenses/export")
+@app.route("/expenses/export", methods=["GET"])
 @login_required
 def export_csv():
-    pass
+    db = get_db()
+    try:
+        expenses = build_expense_query(db, current_user.id, request.args).all()
+        categories = db.query(Category).filter(Category.user_id == current_user.id).all()
+        names = {c.id: c.name for c in categories}
+
+        output = StringIO()
+        writer = csv.writer(output, delimiter=";")
+        writer.writerow(["Data", "Categoria", "Descrição", "Valor"])
+
+        for expense in expenses:
+            writer.writerow([
+                expense.date.strftime("%d/%m/%Y"),
+                safe_cell(names.get(expense.category_id, "Sem categoria")),
+                safe_cell(expense.description),
+                f"{expense.amount:.2f}".replace(".", ","),
+            ])
+
+        return Response(
+            output.getvalue().encode("utf-8-sig"),  # o BOM mantém os acentos no Excel
+            mimetype="text/csv",
+            headers={"Content-Disposition": "attachment; filename=despesas.csv"},
+        )
+    finally:
+        db.close()
 
 # region - Relatórios
 @app.route("/reports")

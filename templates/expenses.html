@@ -24,7 +24,7 @@
         <label>Data final<input type="date" name="end_date" value="{{ end_date or '' }}"></label>
         <div class="form-actions">
             <button type="submit">Filtrar</button>
-            <a class="button button-secondary" href="{{ url_for('reports') }}">Exportar</a>
+            <a class="button button-secondary" href="{{ url_for('export_csv') }}">Exportar</a>
         </div>
     </form>
     <div class="table-wrap">
