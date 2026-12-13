@@ -12,17 +12,16 @@
         <label>Categoria
             <select name="category_id">
                 <option value="">Todas</option>
-                {% if categories %}
-                    {% for category in categories %}
-                        <option value="{{ category.id }}" >
-                            {{ category.name }}
-                        </option>
-                    {% endfor %}
-                {% endif %}
+                {% for category in categories or [] %}
+                    <option value="{{ category.id }}"
+                        {% if category.id|string == category_id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
             </select>
         </label>
-        <label>Data inicial<input type="date" name="start_date"></label>
-        <label>Data final<input type="date" name="end_date"></label>
+        <label>Data inicial<input type="date" name="start_date" value="{{ start_date or '' }}"></label>
+        <label>Data final<input type="date" name="end_date" value="{{ end_date or '' }}"></label>
         <div class="form-actions">
             <button type="submit">Filtrar</button>
             <a class="button button-secondary" href="{{ url_for('reports') }}">Exportar</a>
