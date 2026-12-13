@@ -390,7 +390,14 @@ def filter_expenses():
         
         categories = db.query(Category).filter(Category.user_id == user_id).all()
         filtered_expenses = query.all()
-        return render_template("expenses.html", expenses=filtered_expenses, categories=categories, category_id=category_id)
+        return render_template(
+    "expenses.html",
+        expenses=filtered_expenses,
+        categories=categories,
+        category_id=category_id,
+        start_date=start_date,
+        end_date=end_date,
+    )
     finally:
         db.close()
 
