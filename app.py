@@ -448,7 +448,7 @@ def export_csv():
                 safe_cell(expense.description),
                 f"{expense.amount:.2f}".replace(".", ","),
             ])
-
+        flash("Exportação concluída")
         return Response(
             output.getvalue().encode("utf-8-sig"),  # o BOM mantém os acentos no Excel
             mimetype="text/csv",
